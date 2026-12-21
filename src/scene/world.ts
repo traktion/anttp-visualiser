@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
-import { Rng } from '../data/demo/rng';
 import type { AntSwarm } from './ants';
 import {
   CARPET_APPROACH,
@@ -10,7 +9,6 @@ import {
   LANE_BACK_X,
   LANE_FRONT_X,
   PIT,
-  RAVINE,
   ROAD_END,
   STATIONS,
   type Vec,
@@ -21,8 +19,9 @@ import { Bridges } from './props/bridges';
 import { TollBooth } from './props/booth';
 import { RedCarpet } from './props/carpet';
 import { TrafficCop } from './props/cop';
-import { buildGround, GROUND_RADIUS } from './props/ground';
+import { buildGround } from './props/ground';
 import { buildHelterSkelter } from './props/helter';
+import { buildJungle } from './props/jungle';
 import { Scanner } from './props/scanner';
 import { at, flat, label } from './props/util';
 
@@ -51,7 +50,7 @@ export class World {
     at(this.colonyLabel, STATIONS.colony, 9);
     this.group.add(this.colonyLabel);
     this.buildPaths();
-    this.buildGrass();
+    this.group.add(buildJungle());
   }
 
   setDelivered(count: number): void {
@@ -239,43 +238,5 @@ export class World {
     const lines = new THREE.LineSegments(geom, new THREE.LineDashedMaterial({ color: '#7a6a4f', dashSize: 0.6, gapSize: 0.5, transparent: true, opacity: 0.45 }));
     lines.computeLineDistances();
     this.group.add(lines);
-  }
-
-  private buildGrass(): void {
-    const rng = new Rng(2026);
-    const busy: [Vec, number][] = [
-      ...Object.values(STATIONS).map((v): [Vec, number] => [v, 8]),
-      [STATIONS.colony, 11],
-    ];
-    busy.push([PIT.center, PIT.radius + 2], [HELTER.center, HELTER.walkRadius + 2]);
-    const ok = (x: number, z: number): boolean =>
-      !(x > LANE_BACK_X - 5 && x < LANE_FRONT_X + 3 && Math.abs(z) < 17) &&
-      !(x > RAVINE.west - 1.5 && x < RAVINE.east + 1.5) &&
-      !(Math.abs(x) < 8 && z > 2 && z < 18) &&
-      !(x > 8 && x < 32 && Math.abs(z) < 6) &&
-      busy.every(([v, r]) => (v.x - x) ** 2 + (v.z - z) ** 2 > r * r);
-    const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.18, 0.7, 5), toon('#7cbf6a'), 500);
-    const flowers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), toon('#ffffff'), 120);
-    const m = new THREE.Matrix4();
-    const colours = ['#ffafcc', '#ffd166', '#bde0fe', '#ffffff', '#cdb4db'].map((c) => new THREE.Color(c));
-    let t = 0;
-    let f = 0;
-    for (let i = 0; i < 3000 && (t < 500 || f < 120); i++) {
-      const r = Math.sqrt(rng.next()) * (GROUND_RADIUS - 6);
-      const a = rng.next() * Math.PI * 2;
-      const x = Math.cos(a) * r;
-      const z = Math.sin(a) * r;
-      if (!ok(x, z)) continue;
-      if (t < 500) {
-        const h = 0.6 + rng.next() * 0.8;
-        tufts.setMatrixAt(t++, m.compose(new THREE.Vector3(x, 0.3 * h, z), new THREE.Quaternion(), new THREE.Vector3(1, h, 1)));
-      } else if (f < 120) {
-        flowers.setMatrixAt(f, m.makeTranslation(x, 0.25, z));
-        flowers.setColorAt(f++, rng.pick(colours));
-      }
-    }
-    tufts.count = t;
-    flowers.count = f;
-    this.group.add(tufts, flowers);
   }
 }
