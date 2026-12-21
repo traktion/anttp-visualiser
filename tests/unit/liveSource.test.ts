@@ -109,6 +109,35 @@ describe('LiveSource', () => {
   });
 });
 
+describe('LiveSource timeouts', () => {
+  it('gives up on an answer whose body stalls after the headers', async () => {
+    // Headers arrive at once, then the body never finishes.
+    const stalled = (async () =>
+      new Response(new ReadableStream({ start: (c) => c.enqueue(new TextEncoder().encode('{"items":')) }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })) as typeof fetch;
+    const s = new LiveSource({ fetch: stalled, timeoutMs: 20 });
+    await expect(s.listQueues()).rejects.toMatchObject({ failure: 'timeout' });
+  });
+
+  it('lets polling carry on after a stalled answer', async () => {
+    let stall = true;
+    const answer = fakeApi([cmd('a', 1)]);
+    const fn = (async (input: RequestInfo | URL) => {
+      if (stall) return new Response(new ReadableStream({ start: () => undefined }), { status: 200 });
+      const out = answer(new URL(String(input), 'http://page.test')) as { body?: unknown };
+      return new Response(JSON.stringify(out.body ?? null), { status: 200 });
+    }) as typeof fetch;
+    const store = new Store();
+    const poller = new Poller(new LiveSource({ fetch: fn, timeoutMs: 20 }), store);
+    await expect(poller.poll()).rejects.toMatchObject({ failure: 'timeout' });
+    stall = false;
+    await poller.poll();
+    expect(store.get('a')).toBeDefined();
+  });
+});
+
 describe('Recorded AntTP responses', () => {
   it('parse every command and keep their IDs as strings', () => {
     const page = normalisePage(recorded, normaliseCommand);

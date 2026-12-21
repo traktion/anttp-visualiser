@@ -85,6 +85,29 @@ test('connects once AntTP allows the page', async ({ page }) => {
   await expect(page.locator('#status')).toHaveText(/^Updated \d\d:\d\d:\d\d$/);
 });
 
+test('Space presses a focused button rather than pausing', async ({ page }) => {
+  let allowed = false;
+  await page.route(API, (route) => {
+    if (!allowed) return route.abort('failed');
+    const body = new URL(route.request().url()).pathname === '/queue' ? fixture('queues.json') : fixture('commands.json');
+    return route.fulfill({ body, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:4173' } });
+  });
+  await page.goto('./');
+  await expect(page.locator('#connection')).toBeVisible();
+
+  allowed = true;
+  await page.getByRole('button', { name: 'Try again' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('#connection')).toBeHidden({ timeout: 15_000 });
+  await expect(page.locator('#pause')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('#status')).toHaveText(/^Updated /);
+
+  // Elsewhere on the page, Space still pauses.
+  await page.locator('#scene canvas').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Space');
+  await expect(page.locator('#pause')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('says when AntTP answers with an error, e.g. an older AntTP', async ({ page }) => {
   await page.route(API, (route) =>
     route.fulfill({ status: 400, body: '{"BadRequest":"unknown field"}', contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }),

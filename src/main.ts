@@ -38,6 +38,8 @@ let ready = false;
 /** Polls that have failed in a row, for backoff. */
 let failures = 0;
 let lastOk: number | null = null;
+/** "Try again" was pressed, so poll again straight after any poll already under way. */
+let retryWanted = false;
 
 function makeSource(): CommandSource {
   if (params.demo) return (demo = makeDemo());
@@ -72,6 +74,7 @@ view.onFollowEnded = () => details.setFollowing(false);
 const connection = new ConnectionPanel($('#connection'), {
   retry: () => {
     failures = 0;
+    retryWanted = true;
     void poll();
   },
   demo: () => setMode(true),
@@ -160,7 +163,11 @@ function buildControls(): void {
   showStatus();
 
   window.addEventListener('keydown', (ev) => {
-    if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLSelectElement) return;
+    const target = ev.target instanceof Element ? ev.target : null;
+    // Typing in a field never triggers shortcuts.
+    if (target?.closest('input, select, textarea, [contenteditable]')) return;
+    // Space and Enter press a focused button or link, rather than pausing. Other shortcuts still work.
+    if ((ev.key === ' ' || ev.key === 'Enter') && target?.closest('button, summary, a[href]')) return;
     if (ev.key === 'Escape') select(null);
     else if (ev.key === ' ') {
       ev.preventDefault();
@@ -230,11 +237,26 @@ function restart(): void {
 
 async function poll(): Promise<void> {
   const current = poller;
+  const retrying = retryWanted;
+  retryWanted = false;
   let result;
   try {
     result = await current.poll();
+    // A poll was already under way, and may have started before AntTP was fixed. Try once more.
+    if (result === null && retrying && current === poller) {
+      retryWanted = true;
+      sinceLastPoll = POLL_MS;
+      failures = 0;
+      return;
+    }
   } catch (e) {
     if (current !== poller) return;
+    if (retryWanted) {
+      // "Try again" was pressed during this poll: don't back off, poll again now.
+      failures = 0;
+      void poll();
+      return;
+    }
     failures++;
     connection.show(e, failures);
     showStatus();

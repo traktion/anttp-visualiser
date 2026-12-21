@@ -69,28 +69,39 @@ export class LiveSource implements CommandSource {
 
   private async get(path: string, allow404 = false): Promise<unknown> {
     const controller = new AbortController();
+    // The timeout covers reading the body too, so a stalled answer can't hold up polling for good.
     const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    let res: Response;
+    const timedOut = (): ApiError => new ApiError('timeout', `No answer from ${this.base} in ${this.timeoutMs / 1000}s`);
     try {
-      res = await this.fetchFn(this.base + path, {
-        headers: { Accept: 'application/json' },
-        // The page never sends cookies or other credentials to the API.
-        credentials: 'omit',
-        cache: 'no-store',
-        signal: controller.signal,
+      let res: Response;
+      try {
+        res = await this.fetchFn(this.base + path, {
+          headers: { Accept: 'application/json' },
+          // The page never sends cookies or other credentials to the API.
+          credentials: 'omit',
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+      } catch (e) {
+        if (controller.signal.aborted) throw timedOut();
+        throw new ApiError('blocked', `Couldn’t read ${this.base}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+      if (allow404 && res.status === 404) return null;
+      if (!res.ok) throw new ApiError('http', `${this.base}${path.split('?')[0]} answered ${res.status}`, res.status);
+      const aborted = new Promise<never>((_, reject) => {
+        if (controller.signal.aborted) reject(timedOut());
+        controller.signal.addEventListener('abort', () => reject(timedOut()), { once: true });
       });
-    } catch (e) {
-      if (controller.signal.aborted) throw new ApiError('timeout', `No answer from ${this.base} in ${this.timeoutMs / 1000}s`);
-      throw new ApiError('blocked', `Couldn’t read ${this.base}: ${e instanceof Error ? e.message : String(e)}`);
+      try {
+        // Racing the abort as well, in case a body stream ignores the signal.
+        return await Promise.race([res.json(), aborted]);
+      } catch (e) {
+        if (e instanceof ApiError) throw e;
+        if (controller.signal.aborted) throw timedOut();
+        throw new ApiError('parse', `${this.base}${path.split('?')[0]} didn’t answer with JSON`, res.status);
+      }
     } finally {
       clearTimeout(timer);
-    }
-    if (allow404 && res.status === 404) return null;
-    if (!res.ok) throw new ApiError('http', `${this.base}${path.split('?')[0]} answered ${res.status}`, res.status);
-    try {
-      return await res.json();
-    } catch {
-      throw new ApiError('parse', `${this.base}${path.split('?')[0]} didn’t answer with JSON`, res.status);
     }
   }
 }

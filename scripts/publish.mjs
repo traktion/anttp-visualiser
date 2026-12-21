@@ -105,24 +105,32 @@ async function waitFor(address, ids) {
   process.stdout.write('Waiting for the network upload');
   for (let i = 0; i < 600; i++) {
     let items;
+    /** Commands AntTP no longer lists. It lists a command as soon as it is queued, so these have finished. */
+    let gone = 0;
     if (ids.length) {
       items = [];
       for (const id of ids) {
         const res = await api('GET', `/command/${encodeURIComponent(id)}`);
-        if (res.status !== 404) items.push(ok(res, `Looking up command ${id}`));
+        if (res.status === 404) gone++;
+        else items.push(ok(res, `Looking up command ${id}`));
       }
     } else {
       const res = await api('GET', `/command?address=${address}&limit=100`);
       items = ok(res, 'Listing commands')?.items ?? [];
     }
     const open = items.filter((c) => c.state === 'WAITING' || c.state === 'RUNNING');
-    const failed = items.filter((c) => c.state === 'FAILED');
+    // ABORTED (e.g. cancelled in chrome://queue), FAILED, or a state this script doesn't know.
+    const failed = items.filter((c) => c.state !== 'WAITING' && c.state !== 'RUNNING' && c.state !== 'COMPLETED');
     if (failed.length) {
       console.log('');
-      throw new Error(`Upload failed: ${failed.map((c) => `${c.id} ${c.error?.message ?? ''}`).join('; ')}. See chrome://queue.`);
+      throw new Error(
+        `Upload didn't finish: ${failed.map((c) => `${c.id} ${c.state}${c.stage ? ` ${c.stage}` : ''}${c.error?.message ? ` (${c.error.message})` : ''}`).join('; ')}. See chrome://queue.`,
+      );
     }
-    if (items.length && open.length === 0) {
-      console.log(` done (${items.map((c) => `${c.name} ${c.state}${c.stage ? ` ${c.stage}` : ''}`).join(', ')}).`);
+    if ((items.length || gone) && open.length === 0) {
+      const done = items.map((c) => `${c.name} ${c.state}${c.stage ? ` ${c.stage}` : ''}`);
+      if (gone) done.push(`${gone} no longer listed, so can't be checked`);
+      console.log(` done (${done.join(', ')}).`);
       return;
     }
     process.stdout.write('.');
