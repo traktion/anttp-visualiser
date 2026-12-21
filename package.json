@@ -1,0 +1,27 @@
+{
+  "name": "antpatrol",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AntPatrol: watch commands flowing through AntTP as a 3D ant colony",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test": "vitest run",
+    "test:ui": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "22.20.8",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AntPatrol · AntTP commands as an ant colony</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='9' cy='18' r='6' fill='%23f08a5d'/%3E%3Ccircle cx='17' cy='17' r='4' fill='%23f08a5d'/%3E%3Ccircle cx='24' cy='15' r='5' fill='%23f08a5d'/%3E%3Ccircle cx='26' cy='13' r='1.5' fill='white'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="scene" class="scene"></div>
+
+      <header class="topbar panel">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">🐜</span>
+          <h1>AntPatrol</h1>
+          <span class="demo-badge" title="Made-up commands. Nothing here talks to AntTP.">DEMO</span>
+        </div>
+        <div class="controls" role="group" aria-label="Demo controls">
+          <label>Scenario <select id="scenario"></select></label>
+          <button id="pause" class="button" type="button"></button>
+          <label>Speed <select id="speed"></select></label>
+          <form id="seed-form" class="seed">
+            <label>Seed <input id="seed" type="text" inputmode="numeric" size="8" /></label>
+            <button class="button" type="submit" title="Start the scenario again with this seed">Restart</button>
+          </form>
+          <span class="clock" title="Demo time (UTC)">🕒 <span id="clock">--:--:--</span></span>
+          <label class="check"><input id="motion" type="checkbox" /> Reduce motion</label>
+        </div>
+      </header>
+
+      <div id="notice" class="notice panel" hidden>
+        Live view isn’t built yet, so this is the demo: made-up commands that never touch AntTP.
+      </div>
+
+      <section id="stats" class="stats panel" aria-label="Command counts" aria-live="polite"></section>
+
+      <aside id="legend" class="legend-wrap panel" aria-label="Legend"></aside>
+
+      <aside id="details" class="details panel" aria-label="Command details" aria-live="polite"></aside>
+
+      <nav class="camera-buttons panel" aria-label="Camera">
+        <button id="zoom-in" class="icon-button" type="button" title="Zoom in (+)" aria-label="Zoom in">+</button>
+        <button id="zoom-out" class="icon-button" type="button" title="Zoom out (−)" aria-label="Zoom out">−</button>
+        <button id="home" class="icon-button" type="button" title="Back to the whole colony (H)" aria-label="Reset view">⌂</button>
+      </nav>
+
+      <p class="hint">Drag to rotate · right-drag to pan · scroll to zoom · click an ant for details · F follows · Space pauses</p>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
