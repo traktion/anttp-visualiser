@@ -111,8 +111,17 @@ export function normaliseQueue(raw: unknown): Queue | null {
     lane: num(raw.lane) ?? 0,
     capacity: num(raw.capacity),
     waiting: num(raw.waiting),
-    current: idList(raw.current ?? raw.commands),
+    current: currentIds(raw.current ?? raw.commands),
   };
+}
+
+/** `current` is a list of commands (`{id, name, stage, blocked_by}`); plain IDs are accepted too. */
+function currentIds(v: unknown, max = 1000): string[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .slice(0, max)
+    .map((x) => str(isObject(x) ? x.id : x, 200))
+    .filter((x): x is string => x !== null && x !== '');
 }
 
 /** Parses a `{items, total, limit, offset}` page. A plain array is accepted as one full page. */

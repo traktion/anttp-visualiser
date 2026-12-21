@@ -5,6 +5,8 @@ export default defineConfig({
   base: './',
   build: {
     outDir: 'dist',
+    // Every file at the top level: AntTP's multipart archive upload strips folders from file names.
+    assetsDir: '',
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 1024,
   },

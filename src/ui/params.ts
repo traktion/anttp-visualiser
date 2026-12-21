@@ -30,8 +30,9 @@ export function readParams(hash: string = location.hash): Params {
 }
 
 export function writeParams(p: Params): void {
-  const parts = ['demo', `scenario=${encodeURIComponent(p.scenario)}`, `seed=${p.seed}`];
-  if (p.speed !== 1) parts.push(`speed=${p.speed}`);
+  // Live mode only keeps the settings that apply to it.
+  const parts = p.demo ? ['demo', `scenario=${encodeURIComponent(p.scenario)}`, `seed=${p.seed}`] : [];
+  if (p.demo && p.speed !== 1) parts.push(`speed=${p.speed}`);
   if (p.paused) parts.push('paused');
   if (p.reducedMotion !== null) parts.push(`motion=${p.reducedMotion ? 'reduced' : 'full'}`);
   history.replaceState(null, '', `#${parts.join('&')}`);

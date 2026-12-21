@@ -1,0 +1,1 @@
+{"items":[{"type":"BULK","lane":0,"capacity":128,"waiting":0,"current":[]},{"type":"KEYED","lane":1,"capacity":128,"waiting":0,"current":[]},{"type":"KEYED","lane":2,"capacity":128,"waiting":0,"current":[]},{"type":"KEYED","lane":3,"capacity":128,"waiting":0,"current":[]},{"type":"UNORDERED","lane":0,"capacity":128,"waiting":0,"current":[]}]}

@@ -17,6 +17,7 @@ const INITIAL_HISTORY = 300;
 export class Poller {
   private cursor: number | null = null;
   private busy = false;
+  private stopped = false;
 
   constructor(
     private readonly source: CommandSource,
@@ -24,21 +25,30 @@ export class Poller {
   ) {}
 
   async poll(): Promise<MergeResult | null> {
-    if (this.busy) return null;
+    if (this.busy || this.stopped) return null;
     this.busy = true;
     try {
       const now = this.source.now();
       const commands = this.cursor === null ? await this.initial() : await this.changesSince(this.cursor);
       const queues = normalisePage(await this.source.listQueues(), normaliseQueue);
+      // A slow live poll may finish after the page has switched source. Drop it.
+      if (this.stopped) return null;
       this.store.queues = queues.items;
       const result = this.store.merge(commands, now);
       const latest = this.store.latestUpdate();
       if (latest !== null) this.cursor = Math.max(this.cursor ?? 0, latest);
-      else if (this.cursor === null) this.cursor = now;
+      // With no commands at all, poll from the start, rather than from this browser's clock,
+      // which may be ahead of AntTP's.
+      else if (this.cursor === null) this.cursor = 0;
       return result;
     } finally {
       this.busy = false;
     }
+  }
+
+  /** Stops this poller for good. A poll already under way changes nothing. */
+  stop(): void {
+    this.stopped = true;
   }
 
   reset(): void {

@@ -14,24 +14,24 @@
         <div class="brand">
           <span class="logo" aria-hidden="true">🐜</span>
           <h1>AntPatrol</h1>
-          <span class="demo-badge" title="Made-up commands. Nothing here talks to AntTP.">DEMO</span>
+          <span id="mode-badge" class="demo-badge" title="Made-up commands. Nothing here talks to AntTP.">DEMO</span>
+          <span id="status" class="status" role="status" hidden></span>
         </div>
-        <div class="controls" role="group" aria-label="Demo controls">
-          <label>Scenario <select id="scenario"></select></label>
+        <div class="controls" role="group" aria-label="Controls">
+          <label class="demo-only">Scenario <select id="scenario"></select></label>
           <button id="pause" class="button" type="button"></button>
-          <label>Speed <select id="speed"></select></label>
-          <form id="seed-form" class="seed">
+          <label class="demo-only">Speed <select id="speed"></select></label>
+          <form id="seed-form" class="seed demo-only">
             <label>Seed <input id="seed" type="text" inputmode="numeric" size="8" /></label>
             <button class="button" type="submit" title="Start the scenario again with this seed">Restart</button>
           </form>
           <span class="clock" title="Demo time (UTC)">🕒 <span id="clock">--:--:--</span></span>
           <label class="check"><input id="motion" type="checkbox" /> Reduce motion</label>
+          <button id="mode" class="button" type="button"></button>
         </div>
       </header>
 
-      <div id="notice" class="notice panel" hidden>
-        Live view isn’t built yet, so this is the demo: made-up commands that never touch AntTP.
-      </div>
+      <section id="connection" class="connection panel" aria-label="Connection to AntTP" aria-live="polite" hidden></section>
 
       <section id="stats" class="stats panel" aria-label="Command counts" aria-live="polite"></section>
 
