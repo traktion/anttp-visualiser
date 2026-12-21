@@ -36,7 +36,6 @@ export class Director {
   delivered = 0;
   lanes: LaneInfo[] = [];
   private initialised = false;
-  private readonly tints = new Map<string, string>();
 
   constructor(
     private readonly swarm: AntSwarm,
@@ -52,7 +51,6 @@ export class Director {
     for (const ant of [...this.swarm.ants.values()]) this.swarm.remove(ant);
     this.initialised = false;
     this.delivered = 0;
-    this.tints.clear();
     this.world.setDelivered(0);
   }
 
@@ -73,8 +71,10 @@ export class Director {
     for (const ant of [...this.swarm.ants.values()]) {
       if (ant.exit || layout.placements.has(ant.id)) continue;
       const e = entries.get(ant.id);
-      if (!e) ant.exit = 'fade';
-      else this.leave(ant, e, transitions.get(ant.id));
+      if (!e) {
+        ant.ride = null;
+        ant.exit = 'fade';
+      } else this.leave(ant, e, transitions.get(ant.id));
     }
 
     for (const [id, p] of layout.placements) {
@@ -165,6 +165,8 @@ export class Director {
     ant.onBack = false;
     ant.asleep = false;
     ant.scanning = false;
+    // Off the helter skelter, or it would keep riding and never leave.
+    ant.ride = null;
     const path = (t?.path ?? []).map((s) => v3(anchorFor(s, e, this.lanes)));
     switch (e.stage) {
       case 'COMPLETED': {
@@ -198,8 +200,8 @@ export class Director {
     const prog = e.cmd.progress;
     ant.fill = e.stage === 'STORING' && prog ? 0.5 + (0.5 * prog.stored) / prog.total : 1;
     const tint = e.stage === 'FAILED' ? 'failed' : e.stage === 'UNKNOWN' ? 'unknown' : 'normal';
-    if (this.tints.get(ant.id) !== tint) {
-      this.tints.set(ant.id, tint);
+    if (ant.tint !== tint) {
+      ant.tint = tint;
       const base = new THREE.Color(styleFor(e.cmd.name).color);
       this.swarm.setColour(ant, tint === 'failed' ? base.lerp(GREY, 0.5) : tint === 'unknown' ? GREY.clone() : base);
     }

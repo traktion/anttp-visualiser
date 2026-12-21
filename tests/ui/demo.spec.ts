@@ -110,6 +110,35 @@ test('follows a chosen ant', async ({ page }) => {
   expect(await hook(page, (h) => h.following)).toBeNull();
 });
 
+test('keeps following when another ant is chosen, and says so', async ({ page }) => {
+  await open(page, '#demo&scenario=large-upload&seed=5');
+  await hook(page, (h) => h.advance(20_000));
+  const [a, b] = await hook(page, (h) => h.antIds());
+  await hook(page, (h, i) => h.select(i), a);
+  await page.getByRole('button', { name: 'Follow' }).click();
+  await hook(page, (h, i) => h.select(i), b);
+  expect(await hook(page, (h) => h.following)).toBe(b);
+  await expect(page.getByRole('button', { name: 'Stop following' })).toBeVisible();
+  await page.keyboard.press('f');
+  expect(await hook(page, (h) => h.following)).toBeNull();
+  await expect(page.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
+});
+
+test('keeps keyboard focus in the details panel while it updates', async ({ page }) => {
+  await open(page, '#demo&scenario=large-upload&seed=5');
+  await hook(page, (h) => h.advance(5_000));
+  const id = await hook(page, (h) => h.antIds('STORING')[0] ?? h.antIds()[0]);
+  await hook(page, (h, i) => h.select(i), id);
+  const follow = page.getByRole('button', { name: 'Follow', exact: true });
+  await follow.focus();
+  const button = await follow.elementHandle();
+  // Long enough for several ticks and polls.
+  await page.waitForTimeout(2_500);
+  await expect(follow).toBeFocused();
+  // The same button, not a rebuilt one, so a click spanning an update isn't lost.
+  expect(await button!.evaluate((el) => el.isConnected)).toBe(true);
+});
+
 test('shows payment batches and what a blocked command waits for', async ({ page }) => {
   await open(page, '#demo&scenario=blocked&seed=5&paused');
   let blocked: string | undefined;

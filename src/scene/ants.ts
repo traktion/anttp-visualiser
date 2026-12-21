@@ -37,6 +37,8 @@ export interface Ant {
   walking: boolean;
   /** Where the ant was last sent, to avoid resending it to the same place. */
   goal: THREE.Vector3 | null;
+  /** Which colour it was last given for its stage, e.g. grey when unknown. Set by the director. */
+  tint: string | null;
 }
 
 /**
@@ -152,6 +154,7 @@ export class AntSwarm {
       walkPhase: Math.random() * 6,
       walking: false,
       goal: null,
+      tint: null,
     };
     this.ants.set(id, ant);
     this.bySlot[slot] = ant;

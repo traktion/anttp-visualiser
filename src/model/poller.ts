@@ -59,8 +59,8 @@ export class Poller {
     for (let offset = 0, i = 0; i < MAX_PAGES; i++) {
       const page = normalisePage(await this.source.listCommands({ ...filter, limit: PAGE, offset, order: 'asc' }), normaliseCommand);
       out.push(...page.items);
-      offset += page.items.length;
-      if (page.items.length === 0 || offset >= page.total) break;
+      offset += page.received;
+      if (page.received === 0 || offset >= page.total) break;
     }
     return out;
   }
@@ -72,9 +72,10 @@ export class Poller {
     for (let i = 0; i < MAX_PAGES; i++) {
       const page = normalisePage(await this.source.listCommands({ updated_since: cursor, limit: PAGE, offset }), normaliseCommand);
       out.push(...page.items);
-      if (page.items.length < page.limit || page.items.length === 0) break;
-      const last = page.items[page.items.length - 1].updated_at ?? cursor;
-      if (last === cursor) offset += page.items.length;
+      // Page by what the API sent, as invalid entries are dropped from `items`.
+      if (page.received < page.limit || page.received === 0) break;
+      const last = page.items[page.items.length - 1]?.updated_at ?? cursor;
+      if (last === cursor) offset += page.received;
       else {
         cursor = last;
         offset = 0;

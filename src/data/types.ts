@@ -89,6 +89,8 @@ export interface Queue {
 
 export interface Page<T> {
   items: T[];
+  /** Entries the API sent, including any dropped as invalid. Use this, not `items`, to page. */
+  received: number;
   total: number;
   limit: number;
   offset: number;

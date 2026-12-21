@@ -1,5 +1,6 @@
 import {
   STAGES,
+  TERMINAL_STAGES,
   type Command,
   type CommandError,
   type KnownStage,
@@ -121,6 +122,7 @@ export function normalisePage<T>(raw: unknown, item: (v: unknown) => T | null): 
   const obj = isObject(raw) ? raw : {};
   return {
     items,
+    received: list.length,
     total: num(obj.total) ?? items.length,
     limit: num(obj.limit) ?? list.length,
     offset: num(obj.offset) ?? 0,
@@ -136,6 +138,7 @@ export function visualStage(cmd: Pick<Command, 'state' | 'stage'>): VisualStage 
     // Trust the stage, unless it contradicts a terminal state.
     if (cmd.state === 'COMPLETED') return 'COMPLETED';
     if (cmd.state === 'FAILED') return 'FAILED';
+    if (cmd.state === 'ABORTED' && !TERMINAL_STAGES.has(stage as KnownStage)) return 'ABORTED';
     return stage as KnownStage;
   }
   switch (cmd.state) {

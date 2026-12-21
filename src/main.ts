@@ -53,10 +53,7 @@ const details = new DetailsPanel($('#details'), store, (): CommandSource => sour
   },
 });
 view.onPick = (id) => select(id);
-view.onFollowEnded = () => {
-  details.following = false;
-  details.tick();
-};
+view.onFollowEnded = () => details.setFollowing(false);
 const legend = new Legend($('#legend'));
 const stats = new Stats($('#stats'));
 
@@ -67,8 +64,10 @@ function select(id: string | null, focus = false): void {
     details.close();
     return;
   }
-  if (view.followId && view.followId !== id) view.followId = id;
-  details.open(id);
+  // Keep following when another ant is chosen, and say so in the panel.
+  const following = view.followId !== null;
+  if (following) view.followId = id;
+  details.open(id, following);
   if (focus) view.focus(id);
 }
 
@@ -141,9 +140,8 @@ function buildControls(): void {
       ev.preventDefault();
       pause.click();
     } else if ((ev.key === 'f' || ev.key === 'F') && selected) {
-      details.following = !details.following;
+      details.setFollowing(!details.following);
       view.followId = details.following ? selected : null;
-      details.tick();
     } else if (ev.key === '+' || ev.key === '=') view.zoom(0.7);
     else if (ev.key === '-') view.zoom(1.4);
     else if (ev.key === 'h' || ev.key === 'H') view.home();

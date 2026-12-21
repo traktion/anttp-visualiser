@@ -75,10 +75,20 @@ describe('normalisePage', () => {
     const p = normalisePage({ items: [{ id: 'a' }, 7, { id: 'b' }], total: 10, limit: 3, offset: 0 }, normaliseCommand);
     expect(p.items.map((c) => c.id)).toEqual(['a', 'b']);
     expect(p.total).toBe(10);
+    expect(p.received).toBe(3);
   });
 
   it('accepts a plain array', () => {
     const p = normalisePage([{ type: 'bulk', lane: 1, current: ['1', 2] }], normaliseQueue);
     expect(p.items[0]).toEqual({ type: 'BULK', lane: 1, capacity: null, waiting: null, current: ['1', '2'] });
+  });
+});
+
+describe('visualStage for aborted commands', () => {
+  it('treats an aborted command as finished, whatever stage it was left at', () => {
+    expect(visualStage({ state: 'ABORTED', stage: 'QUEUED' })).toBe('ABORTED');
+    expect(visualStage({ state: 'ABORTED', stage: 'BLOCKED' })).toBe('ABORTED');
+    expect(visualStage({ state: 'ABORTED', stage: 'CANCELLED' })).toBe('CANCELLED');
+    expect(visualStage({ state: 'ABORTED', stage: 'DUPLICATE' })).toBe('DUPLICATE');
   });
 });
