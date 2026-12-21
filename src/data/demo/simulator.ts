@@ -44,7 +44,8 @@ export interface ApiQueue {
   lane: number;
   capacity: number;
   waiting: number;
-  current: string[];
+  /** As in `GET /queue`: a short summary of each command, not just its ID. */
+  current: { id: string; name: string; stage: string | null; blocked_by: string[] }[];
 }
 
 export type QueueType = 'BULK' | 'KEYED' | 'UNORDERED';
@@ -202,7 +203,10 @@ export class Simulator {
       lane: l.def.lane,
       capacity: l.def.capacity,
       waiting: l.waiting.length,
-      current: [...l.waiting, ...l.running],
+      current: [...l.waiting, ...l.running].map((id) => {
+        const rec = this.commands.get(id)?.rec;
+        return { id, name: rec?.name ?? '', stage: rec?.stage ?? null, blocked_by: rec?.blocked_by ?? [] };
+      }),
     }));
   }
 

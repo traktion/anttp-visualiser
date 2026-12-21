@@ -21,6 +21,8 @@ export class DetailsPanel {
   private cmd: Command | null = null;
   private missing = false;
   private batch: { id: string; ids: string[]; total: number } | null = null;
+  /** The batch last asked for, so a slow answer for another one is ignored. */
+  private batchWanted: string | null = null;
   private seq = 0;
   /** Updates the relative times and countdowns in place, without rebuilding the panel. */
   private live: (() => void)[] = [];
@@ -39,6 +41,7 @@ export class DetailsPanel {
   open(id: string, following = false): void {
     if (this.id !== id) {
       this.batch = null;
+      this.batchWanted = null;
       this.following = following;
     }
     this.id = id;
@@ -61,7 +64,13 @@ export class DetailsPanel {
     const id = this.id;
     if (!id) return;
     const seq = ++this.seq;
-    const raw = await this.source().getCommand(id);
+    let raw: unknown;
+    try {
+      raw = await this.source().getCommand(id);
+    } catch {
+      // Keep showing what we have. The connection panel says what is wrong.
+      return;
+    }
     if (seq !== this.seq || id !== this.id) return;
     const cmd = raw === null ? null : normaliseCommand(raw);
     const next = cmd ?? this.store.get(id)?.cmd ?? this.cmd;
@@ -84,7 +93,15 @@ export class DetailsPanel {
   }
 
   private async showBatch(batchId: string): Promise<void> {
-    const page = normalisePage(await this.source().listCommands({ batch_id: batchId, limit: 50 }), normaliseCommand);
+    this.batchWanted = batchId;
+    let raw: unknown;
+    try {
+      raw = await this.source().listCommands({ batch_id: batchId, limit: 50 });
+    } catch {
+      return;
+    }
+    if (batchId !== this.batchWanted) return;
+    const page = normalisePage(raw, normaliseCommand);
     this.batch = { id: batchId, ids: page.items.map((c) => c.id), total: page.total };
     this.render();
   }
