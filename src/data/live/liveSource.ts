@@ -56,15 +56,15 @@ export class LiveSource implements CommandSource {
   }
 
   listCommands(query: CommandQuery): Promise<unknown> {
-    return this.get(`/command${queryString(query)}`);
+    return this.get(`/commands${queryString(query)}`);
   }
 
   getCommand(id: string): Promise<unknown | null> {
-    return this.get(`/command/${encodeURIComponent(id)}`, true);
+    return this.get(`/commands/${encodeURIComponent(id)}`, true);
   }
 
   listQueues(): Promise<unknown> {
-    return this.get('/queue');
+    return this.get('/queues');
   }
 
   private async get(path: string, allow404 = false): Promise<unknown> {

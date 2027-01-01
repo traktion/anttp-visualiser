@@ -1,0 +1,27 @@
+As an AntPatrol user
+I want AntPatrol to call AntTP's REST API at its new plural paths
+So that it keeps working once AntTP renames them
+
+## Background
+
+traktion/AntTP#389 renames the REST endpoints that hold a collection. The old paths then get a `404`.
+
+## Changes
+
+| Now | New | Where |
+|---|---|---|
+| `/command`, `/command/{id}` | `/commands`, `/commands/{id}` | `src/data/live/liveSource.ts`, `scripts/publish.mjs` |
+| `/queue` | `/queues` | `src/data/live/liveSource.ts` |
+| `/multipart/archive` | `/multipart/archives` | `scripts/publish.mjs` |
+| `/archive/{address}` | `/archives/{address}` | `scripts/publish.mjs` |
+
+`/pnr` doesn't change, nor does the browser's `chrome://queue` page.
+
+Given an AntTP that has the new paths
+When AntPatrol is opened through it, or published with `scripts/publish.mjs`
+Then it works as before
+
+## Notes
+
+- Check the final paths in traktion/AntTP#389 before starting, and release the two together.
+- Update the README, comments and tests, whose mocks have the old paths. The check in `tests/ui/demo.spec.ts` that demo mode sends no requests must match the new paths too.

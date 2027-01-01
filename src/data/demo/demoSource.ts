@@ -16,7 +16,7 @@ export interface DemoOptions {
 }
 
 /**
- * Serves made-up commands with the same query rules as `GET /command` (traktion/AntTP#314).
+ * Serves made-up commands with the same query rules as `GET /commands` (traktion/AntTP#314).
  * It never calls the network.
  */
 export class DemoSource implements CommandSource {

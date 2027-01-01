@@ -110,12 +110,12 @@ async function waitFor(address, ids) {
     if (ids.length) {
       items = [];
       for (const id of ids) {
-        const res = await api('GET', `/command/${encodeURIComponent(id)}`);
+        const res = await api('GET', `/commands/${encodeURIComponent(id)}`);
         if (res.status === 404) gone++;
         else items.push(ok(res, `Looking up command ${id}`));
       }
     } else {
-      const res = await api('GET', `/command?address=${address}&limit=100`);
+      const res = await api('GET', `/commands?address=${address}&limit=100`);
       items = ok(res, 'Listing commands')?.items ?? [];
     }
     const open = items.filter((c) => c.state === 'WAITING' || c.state === 'RUNNING');
@@ -157,7 +157,7 @@ async function main() {
       throw new Error(`${dir} needs index.html and app-config.json`);
     console.log(`Uploading ${paths.length} files to AntTP's disk cache (not the network yet)...`);
     const { body, type } = await multipart(paths);
-    const res = ok(await api('POST', '/multipart/archive', { body, headers: { 'content-type': type, 'content-length': String(body.length), 'x-store-type': 'disk' } }), 'Uploading the archive');
+    const res = ok(await api('POST', '/multipart/archives', { body, headers: { 'content-type': type, 'content-length': String(body.length), 'x-store-type': 'disk' } }), 'Uploading the archive');
     address = res?.address;
     if (!address || !ADDRESS.test(address)) throw new Error(`AntTP didn't return an archive address: ${JSON.stringify(res)}`);
     console.log(`\nArchive: ${address}\n`);
@@ -174,7 +174,7 @@ async function main() {
   }
 
   console.log('Pushing the archive to the network...');
-  const pushed = ok(await api('POST', `/archive/${address}`, { headers: { 'x-store-type': 'network', 'content-length': '0' } }), 'Pushing the archive');
+  const pushed = ok(await api('POST', `/archives/${address}`, { headers: { 'x-store-type': 'network', 'content-length': '0' } }), 'Pushing the archive');
   if (pushed?.address && pushed.address !== address) console.log(`Note: AntTP returned ${pushed.address} for the pushed archive.`);
   // IDs are strings: never parse them as numbers.
   const ids = Array.isArray(pushed?.command_ids) ? pushed.command_ids.map(String) : [];

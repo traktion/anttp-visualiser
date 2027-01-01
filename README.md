@@ -58,7 +58,7 @@ For example: `#demo&scenario=blocked&seed=42&speed=2`.
 
 ### Live mode
 
-With no `#demo` in the URL, AntPatrol polls `GET //v1.rest.api/command` every second for what has changed (`updated_since`), and `GET //v1.rest.api/queue` for the lanes, including empty ones. Clicking an ant fetches `GET //v1.rest.api/command/{id}`. Pause stops polling. If AntTP can't be read, it backs off to one try every 15 seconds.
+With no `#demo` in the URL, AntPatrol polls `GET //v1.rest.api/commands` every second for what has changed (`updated_since`), and `GET //v1.rest.api/queues` for the lanes, including empty ones. Clicking an ant fetches `GET //v1.rest.api/commands/{id}`. Pause stops polling. If AntTP can't be read, it backs off to one try every 15 seconds.
 
 ### Controls
 
@@ -103,8 +103,8 @@ node scripts/publish.mjs --push <address>      # 2. push that archive to the net
 node scripts/publish.mjs --push <address> --pnr   # ...and point antpatrol at it
 ```
 
-1. The first step uploads `dist/` with `POST v1.rest.api/multipart/archive` and `x-store-type: disk`, so nothing is paid for yet, and prints the archive's address. Try it at `http://localhost:18888/<address>/`, or at `http://<address>/` in chromium-anttp. Both the live view and `#demo` should work.
-2. `--push` sends the same archive to the network with `POST v1.rest.api/archive/{address}` and waits for its commands to finish.
+1. The first step uploads `dist/` with `POST v1.rest.api/multipart/archives` and `x-store-type: disk`, so nothing is paid for yet, and prints the archive's address. Try it at `http://localhost:18888/<address>/`, or at `http://<address>/` in chromium-anttp. Both the live view and `#demo` should work.
+2. `--push` sends the same archive to the network with `POST v1.rest.api/archives/{address}` and waits for its commands to finish.
 3. `--pnr` points the PNR name `antpatrol` at the archive. The first time, it registers `antpatrol` as a mutable zone (`POST v1.rest.api/pnr/mutable`), owned by the `--app-private-seed` of the AntTP it runs on. After that it only updates the zone's record (`PATCH v1.rest.api/pnr/antpatrol`), so the origin stays `http://antpatrol` and only needs allowing once. Run releases from an AntTP with the same app seed, and don't stop AntTP until the script says it is done.
 
 Each published archive is permanent, and may be opened on a newer AntTP, so the page copes with fields, states, stages and queues it doesn't know.
@@ -115,7 +115,7 @@ Each published archive is permanent, and may be opened on a newer AntTP, so the 
 src/
   data/            API types, tolerant parsing (unknown states, stages and queues are kept, not dropped),
                    and the CommandSource interface shared by demo and live data
-    demo/          seeded simulator, scenarios, and DemoSource, which answers like GET /command
+    demo/          seeded simulator, scenarios, and DemoSource, which answers like GET /commands
     live/          LiveSource, which reads AntTP's API, and sorts failures (blocked, HTTP error, not JSON)
   model/           Store (commands by id, with their trail of stages) and Poller (updated_since polling)
   scene/           Three.js: layout (pure), ants (instanced meshes), world, overlays, director, view

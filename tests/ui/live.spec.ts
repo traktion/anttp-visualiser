@@ -28,12 +28,13 @@ async function serveRecorded(page: Page, extra: Record<string, unknown>[] = []):
   await page.route(API, (route: Route) => {
     const url = new URL(route.request().url());
     const cors = { 'access-control-allow-origin': new URL(page.url()).origin };
-    if (url.pathname === '/queue') return route.fulfill({ body: fixture('queues.json'), contentType: 'application/json', headers: cors });
-    const one = url.pathname.match(/^\/command\/(.+)$/);
+    if (url.pathname === '/queues') return route.fulfill({ body: fixture('queues.json'), contentType: 'application/json', headers: cors });
+    const one = url.pathname.match(/^\/commands\/(.+)$/);
     if (one) {
       const c = all.find((x) => x.id === decodeURIComponent(one[1]));
       return route.fulfill({ status: c ? 200 : 404, body: JSON.stringify(c ?? {}), contentType: 'application/json', headers: cors });
     }
+    if (url.pathname !== '/commands') return route.fulfill({ status: 404, body: '{}', contentType: 'application/json', headers: cors });
     const states = url.searchParams.getAll('state');
     let items = states.length ? all.filter((c) => states.includes(c.state as string)) : all;
     const since = url.searchParams.get('updated_since');
@@ -73,7 +74,8 @@ test('connects once AntTP allows the page', async ({ page }) => {
   await page.route(API, (route) => {
     const path = new URL(route.request().url()).pathname;
     if (!allowed) return route.abort('failed');
-    const body = path === '/queue' ? fixture('queues.json') : recorded;
+    if (path !== '/queues' && path !== '/commands') return route.fulfill({ status: 404, body: '{}', contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:4173' } });
+    const body = path === '/queues' ? fixture('queues.json') : recorded;
     return route.fulfill({ body, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:4173' } });
   });
   await page.goto('./');
@@ -89,7 +91,9 @@ test('Space presses a focused button rather than pausing', async ({ page }) => {
   let allowed = false;
   await page.route(API, (route) => {
     if (!allowed) return route.abort('failed');
-    const body = new URL(route.request().url()).pathname === '/queue' ? fixture('queues.json') : fixture('commands.json');
+    const path = new URL(route.request().url()).pathname;
+    if (path !== '/queues' && path !== '/commands') return route.fulfill({ status: 404, body: '{}', contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:4173' } });
+    const body = path === '/queues' ? fixture('queues.json') : fixture('commands.json');
     return route.fulfill({ body, contentType: 'application/json', headers: { 'access-control-allow-origin': 'http://localhost:4173' } });
   });
   await page.goto('./');

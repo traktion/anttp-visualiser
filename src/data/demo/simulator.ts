@@ -44,7 +44,7 @@ export interface ApiQueue {
   lane: number;
   capacity: number;
   waiting: number;
-  /** As in `GET /queue`: a short summary of each command, not just its ID. */
+  /** As in `GET /queues`: a short summary of each command, not just its ID. */
   current: { id: string; name: string; stage: string | null; blocked_by: string[] }[];
 }
 
