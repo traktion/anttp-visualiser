@@ -182,7 +182,7 @@ test('never calls the network in demo mode', async ({ page }) => {
   await page.waitForTimeout(2500);
   const origin = new URL(page.url()).origin;
   expect(requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:'))).toEqual([]);
-  expect(requests.filter((u) => /\/command|\/queue|rest\.api/.test(u))).toEqual([]);
+  expect(requests.filter((u) => /\/commands?|\/queues?|rest\.api/.test(u))).toEqual([]);
 });
 
 test('caps the number of ants with thousands of commands', async ({ page }) => {

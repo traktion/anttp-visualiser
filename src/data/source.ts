@@ -7,11 +7,11 @@ import type { CommandQuery } from './types';
  */
 export interface CommandSource {
   readonly kind: 'demo' | 'live';
-  /** `GET /command` */
+  /** `GET /commands` */
   listCommands(query: CommandQuery): Promise<unknown>;
-  /** `GET /command/{id}`. Resolves to null for a 404. */
+  /** `GET /commands/{id}`. Resolves to null for a 404. */
   getCommand(id: string): Promise<unknown | null>;
-  /** `GET /queue` */
+  /** `GET /queues` */
   listQueues(): Promise<unknown>;
   /** The source's current time in ms, used for countdowns. Virtual time in demo mode. */
   now(): number;

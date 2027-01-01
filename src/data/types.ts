@@ -96,7 +96,7 @@ export interface Page<T> {
   offset: number;
 }
 
-/** Query parameters for `GET /command`, as in traktion/AntTP#314. */
+/** Query parameters for `GET /commands`, as in traktion/AntTP#314. */
 export interface CommandQuery {
   limit?: number;
   offset?: number;

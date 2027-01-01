@@ -59,7 +59,7 @@ export class DetailsPanel {
     this.root.hidden = true;
   }
 
-  /** Fetches the latest copy of the command (`GET /command/{id}`). */
+  /** Fetches the latest copy of the command (`GET /commands/{id}`). */
   async refresh(): Promise<void> {
     const id = this.id;
     if (!id) return;

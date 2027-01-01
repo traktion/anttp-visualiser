@@ -16,7 +16,7 @@ test('reads commands and queues from AntTP', async ({ page }) => {
   await expect(page.locator('#status')).toHaveText(/^Updated /, { timeout: 15_000 });
   await expect(page.locator('#connection')).toBeHidden();
 
-  const queues = await page.evaluate(async () => (await fetch('//v1.rest.api/queue')).json());
+  const queues = await page.evaluate(async () => (await fetch('//v1.rest.api/queues')).json());
   expect(Array.isArray(queues.items)).toBe(true);
   expect(errors).toEqual([]);
 });

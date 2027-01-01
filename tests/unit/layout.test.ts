@@ -42,7 +42,7 @@ describe('place', () => {
     expect(r.overflow.get('lane:BULK:0')).toBe(6);
   });
 
-  it('uses the queue order from GET /queue when there is one', () => {
+  it('uses the queue order from GET /queues when there is one', () => {
     const entries = [
       entry('a', { state: 'WAITING', stage: 'QUEUED', waiting_at: 1, queue: { type: 'BULK', lane: 0 } }),
       entry('b', { state: 'WAITING', stage: 'QUEUED', waiting_at: 2, queue: { type: 'BULK', lane: 0 } }),

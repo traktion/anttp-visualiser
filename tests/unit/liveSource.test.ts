@@ -34,12 +34,13 @@ function fakeFetch(handler: Handler) {
 function fakeApi(all: Record<string, unknown>[], cap = 1000): Handler {
   return (url) => {
     if (url.hostname !== 'v1.rest.api') return { status: 404 };
-    if (url.pathname === '/queue') return { body: fixture('queues.json') };
-    const one = url.pathname.match(/^\/command\/(.+)$/);
+    if (url.pathname === '/queues') return { body: fixture('queues.json') };
+    const one = url.pathname.match(/^\/commands\/(.+)$/);
     if (one) {
       const c = all.find((x) => x.id === decodeURIComponent(one[1]));
       return c ? { body: c } : { status: 404 };
     }
+    if (url.pathname !== '/commands') return { status: 404 };
     const q = url.searchParams;
     let list = [...all];
     const states = q.getAll('state');
@@ -70,8 +71,8 @@ describe('LiveSource', () => {
     const s = new LiveSource({ fetch: fn });
     await s.listCommands({ state: ['FAILED', 'ABORTED'], limit: 5, updated_since: 12 });
     await s.listQueues();
-    expect(urls[0]).toBe('//v1.rest.api/command?state=FAILED&state=ABORTED&limit=5&updated_since=12');
-    expect(urls[1]).toBe('//v1.rest.api/queue');
+    expect(urls[0]).toBe('//v1.rest.api/commands?state=FAILED&state=ABORTED&limit=5&updated_since=12');
+    expect(urls[1]).toBe('//v1.rest.api/queues');
   });
 
   it('looks up a command by its string ID, and gives null for a 404', async () => {
@@ -81,7 +82,7 @@ describe('LiveSource', () => {
     const found = normaliseCommand(await s.getCommand(big));
     expect(found?.id).toBe(big);
     expect(await s.getCommand('missing')).toBeNull();
-    expect(urls[0]).toBe(`//v1.rest.api/command/${big}`);
+    expect(urls[0]).toBe(`//v1.rest.api/commands/${big}`);
   });
 
   it('tells a blocked call (CORS or no AntTP) from an error answer', async () => {

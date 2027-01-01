@@ -1,7 +1,7 @@
 {
   "name": "antpatrol",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "AntPatrol: watch commands flowing through AntTP as a 3D ant colony",
   "license": "Apache-2.0",
   "type": "module",
